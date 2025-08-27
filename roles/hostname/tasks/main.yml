@@ -1,0 +1,38 @@
+- name: Ensure hostname variable is set from AWS tag or fallback to inventory_hostname
+  set_fact:
+    hostname: "{{ hostname | default(inventory_hostname) }}"
+
+- name: Debug hostname variable
+  debug:
+    var: hostname
+
+- name: Debug managed variable
+  debug:
+    var: managed
+
+- name: Debug service variable
+  debug:
+    var: service
+
+- name: Debug version variable
+  debug:
+    var: version
+
+- name: Debug restart variable
+  debug:
+    var: restart
+
+- name: Debug all important tag variables
+  debug:
+    msg:
+      managed: "{{ managed }}"
+      service: "{{ service }}"
+      version: "{{ version }}"
+      restart: "{{ restart }}"
+
+- name: Set hostname if managed
+  hostname:
+    name: "{{ hostname }}"
+  when: managed | bool
+  become: yes
+

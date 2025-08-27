@@ -1,0 +1,22 @@
+- name: Manage AWS EC2 instances based on tags
+  hosts: managed_servers
+  gather_facts: yes
+  become: yes
+
+  tasks:
+    # Remove AWS boto3 API calls to avoid requiring credentials
+    # Instead, we use variables defined in inventory for each host
+
+    - name: Set tag variables from inventory_hostname variables
+      set_fact:
+        managed: "{{ managed | default(true) }}"
+        hostname: "{{ hostname | default(inventory_hostname) }}"
+        service: "{{ service | default('') }}"
+        version: "{{ version | default('') }}"
+        restart: "{{ restart | default('') }}"
+
+  roles:
+    - hostname
+    - service_install
+    - cron_restart
+

@@ -1,0 +1,72 @@
+- name: Download MySQL 5.7 community repo RPM (only on mysql hosts)
+  get_url:
+    url: https://repo.mysql.com/mysql57-community-release-el7-11.noarch.rpm
+    dest: /tmp/mysql57-community-release-el7-11.noarch.rpm
+  when: service_clean == 'mysql'
+  become: yes
+
+- name: Import MySQL GPG public key (only on mysql hosts)
+  rpm_key:
+    state: present
+    key: https://repo.mysql.com/RPM-GPG-KEY-mysql
+  when: service_clean == 'mysql'
+  become: yes
+
+- name: Install MySQL community repo RPM (only on mysql hosts)
+  yum:
+    name: /tmp/mysql57-community-release-el7-11.noarch.rpm
+    state: present
+  when: service_clean == 'mysql'
+  become: yes
+
+- name: Disable MySQL 8.0 repo to avoid conflicts (only on mysql hosts)
+  shell: yum-config-manager --disable mysql80-community
+  when: service_clean == 'mysql'
+  become: yes
+  ignore_errors: yes
+
+- name: Enable MySQL 5.7 repo (only on mysql hosts)
+  shell: yum-config-manager --enable mysql57-community
+  when: service_clean == 'mysql'
+  become: yes
+
+- name: Install or downgrade {{ package_name }}
+  yum:
+    name: "{{ package_name }}"
+    state: present
+  when:
+    - managed | bool
+    - service_clean is defined
+    - ansible_os_family == "RedHat"
+  become: yes
+
+- name: Create MySQL low memory config
+  copy:
+    dest: /etc/my.cnf.d/custom.cnf
+    content: |
+      [mysqld]
+      innodb_buffer_pool_size=64M
+      key_buffer_size=16M
+      max_connections=20
+      query_cache_size=16M
+      tmp_table_size=16M
+  when: service_clean == 'mysql'
+  become: yes
+
+- name: Ensure {{ systemd_service_name }} service is started and enabled
+  service:
+    name: "{{ systemd_service_name | trim }}"
+    state: started
+    enabled: yes
+  when:
+    - managed | bool
+    - service_clean is defined
+  become: yes
+
+- name: Restart mysqld to apply custom config
+  systemd:
+    name: mysqld
+    state: restarted
+  when: service_clean == 'mysql'
+  become: yes
+

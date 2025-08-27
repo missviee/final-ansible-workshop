@@ -1,0 +1,6 @@
+managed: true
+hostname: nginx-test-aws-duvie-06
+service: nginx
+version: "1.17"
+restart: "0 0 * * 6"  # Saturday at midnight
+

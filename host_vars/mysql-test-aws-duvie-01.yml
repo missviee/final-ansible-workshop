@@ -1,0 +1,6 @@
+managed: true
+hostname: mysql-test-aws-duvie-01
+service: mysql
+version: "5.7"
+restart: "0 6 * * 0"  # Sunday at 6:00 am
+

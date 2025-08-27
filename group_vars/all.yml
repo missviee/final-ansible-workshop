@@ -1,0 +1,3 @@
+# group_vars/all.yml
+aws_region: us-east-1
+

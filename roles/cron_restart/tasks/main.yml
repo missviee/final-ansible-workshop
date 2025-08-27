@@ -1,0 +1,36 @@
+- name: Parse restart tag into parts list
+  set_fact:
+    restart_parts: "{{ restart.split(' ') }}"
+  when:
+    - managed | bool
+    - restart is defined
+    - restart | length > 0
+
+- name: Extract restart schedule fields
+  set_fact:
+    restart_minute: "{{ restart_parts[0] }}"
+    restart_hour: "{{ restart_parts[1] }}"
+    restart_day_of_month: "{{ restart_parts[2] }}"
+    restart_month: "{{ restart_parts[3] }}"
+    restart_weekday: "{{ restart_parts[4] }}"
+  when:
+    - managed | bool
+    - restart is defined
+    - restart | length > 0
+
+- name: Create cron job for scheduled restart (cron format)
+  cron:
+    name: "Scheduled restart based on restart tag"
+    minute: "{{ restart_minute }}"
+    hour: "{{ restart_hour }}"
+    day: "{{ restart_day_of_month }}"
+    month: "{{ restart_month }}"
+    weekday: "{{ restart_weekday }}"
+    user: root
+    job: "/sbin/shutdown -r now"
+  when:
+    - managed | bool
+    - restart is defined
+    - restart | length > 0
+  become: yes
+
